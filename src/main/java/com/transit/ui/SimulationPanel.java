@@ -1,5 +1,7 @@
 package com.transit.ui;
 
+import com.transit.trip.ServiceArea;
+
 import com.transit.agent.CustomerView;
 import com.transit.agent.VehicleView;
 import com.transit.engine.Snapshot;
@@ -47,10 +49,14 @@ public class SimulationPanel extends JPanel {
     private BufferedImage mapImage;
 
     public SimulationPanel(CityMap map, Supplier<Snapshot> snapshots) {
+        this(map, snapshots, ServiceArea.aroundBusiestStop(map, ServiceArea.DEFAULT_MINUTES));
+    }
+
+    SimulationPanel(CityMap map, Supplier<Snapshot> snapshots, ServiceArea area) {
         this.map = map;
         this.snapshots = snapshots;
         this.lineColors = Palette.lineColors(map);
-        this.mapRenderer = new MapRenderer(map, lineColors);
+        this.mapRenderer = new MapRenderer(map, lineColors, area);
         this.vehicles = new VehicleRenderer(lineColors);
         setPreferredSize(new Dimension(map.width() / 2, map.height() / 2));
         setBackground(Palette.BACKGROUND);

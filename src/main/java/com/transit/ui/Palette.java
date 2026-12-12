@@ -16,6 +16,7 @@ final class Palette {
     static final Color TEXT = new Color(220, 223, 228);
     static final Color ROAD = new Color(60, 64, 72);
     static final Color INTERSECTION = new Color(90, 95, 110);
+    static final Color SERVICE_AREA = new Color(92, 220, 255);
     static final Color STOP = new Color(235, 235, 235);
     static final Color UBER_FREE = new Color(46, 204, 113);
     static final Color UBER_BUSY = new Color(230, 126, 34);
