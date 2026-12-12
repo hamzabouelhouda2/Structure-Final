@@ -19,7 +19,7 @@ class CityReportTest {
             assertEquals(List.of(new CityReport.LineCount(7, 4), new CityReport.LineCount(5, 3)),
                     CityReport.stops(connection));
             // Même longueur pour les deux lignes. Le plus petit numéro gagne l'égalité.
-            assertEquals(List.of(new CityReport.LineCount(5, 4)), CityReport.longest(connection));
+            assertEquals(new CityReport.LineCount(5, 4), CityReport.longest(connection));
         }
     }
 }

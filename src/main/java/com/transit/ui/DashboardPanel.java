@@ -1,9 +1,8 @@
 package com.transit.ui;
 
-import com.transit.trip.ServiceArea;
-
 import com.transit.engine.Simulation;
 import com.transit.engine.Snapshot;
+import com.transit.trip.ServiceArea;
 
 import java.awt.Component;
 import java.awt.Dimension;

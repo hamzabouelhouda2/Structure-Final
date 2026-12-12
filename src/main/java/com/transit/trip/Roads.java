@@ -5,10 +5,11 @@ import com.transit.graph.ShortestPath.Step;
 import com.transit.model.CityMap;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * Rouler sur le réseau routier (les Uber). Chaque tronçon coûte une minute simulée.
@@ -34,13 +35,7 @@ public final class Roads {
         while (!queue.isEmpty()) {
             int current = queue.removeFirst();
             if (current == to) {
-                List<Integer> route = new ArrayList<>();
-                for (int id = to; id != from; id = previous[id]) {
-                    route.add(id);
-                }
-                route.add(from);
-                Collections.reverse(route);
-                return route;
+                return buildRoute(previous, from, to);
             }
             for (int next : map.neighbors(current)) {
                 if (previous[next] == -1) {
@@ -49,7 +44,20 @@ public final class Roads {
                 }
             }
         }
-        throw new java.util.NoSuchElementException("Aucune route entre " + from + " et " + to);
+        throw new NoSuchElementException("Aucune route entre " + from + " et " + to);
+    }
+
+    /** Remonte de l’arrivée au départ, puis remet les nœuds dans le sens du trajet. */
+    private static List<Integer> buildRoute(int[] previous, int from, int to) {
+        List<Integer> route = new ArrayList<>();
+        int current = to;
+        while (current != from) {
+            route.add(current);
+            current = previous[current];
+        }
+        route.add(from);
+        Collections.reverse(route);
+        return route;
     }
 
     /** Version initiale conservée pour comparer les longueurs et mesurer les temps. */

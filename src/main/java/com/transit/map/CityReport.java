@@ -1,7 +1,11 @@
 package com.transit.map;
 
 import java.nio.file.Path;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,16 +29,8 @@ public final class CityReport {
             """;
 
     static List<LineCount> stops(Connection connection) throws SQLException {
-        return counts(connection, STOPS);
-    }
-
-    static List<LineCount> longest(Connection connection) throws SQLException {
-        return counts(connection, LONGEST);
-    }
-
-    private static List<LineCount> counts(Connection connection, String sql) throws SQLException {
         List<LineCount> results = new ArrayList<>();
-        try (PreparedStatement query = connection.prepareStatement(sql);
+        try (PreparedStatement query = connection.prepareStatement(STOPS);
              ResultSet rows = query.executeQuery()) {
             while (rows.next()) {
                 results.add(new LineCount(rows.getInt("line"), rows.getInt("total")));
@@ -43,12 +39,24 @@ public final class CityReport {
         return results;
     }
 
+    /** LIMIT 1 donne une seule ligne, ou aucune si la ville n’a pas de bus. */
+    static LineCount longest(Connection connection) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement(LONGEST);
+             ResultSet rows = query.executeQuery()) {
+            if (rows.next()) {
+                return new LineCount(rows.getInt("line"), rows.getInt("total"));
+            }
+            return null;
+        }
+    }
+
     public static void print(Path file) {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file)) {
             for (LineCount row : stops(connection)) {
                 System.out.printf("[SQL] Ligne %d, %d arrêts%n", row.line(), row.count());
             }
-            for (LineCount row : longest(connection)) {
+            LineCount row = longest(connection);
+            if (row != null) {
                 System.out.printf("[SQL] Plus longue ligne %d, %d nœuds%n", row.line(), row.count());
             }
         } catch (SQLException e) {

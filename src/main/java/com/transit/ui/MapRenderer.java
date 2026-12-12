@@ -1,7 +1,5 @@
 package com.transit.ui;
 
-import com.transit.trip.ServiceArea;
-
 import com.transit.model.BusLine;
 import com.transit.model.CityMap;
 import com.transit.model.Edge;
@@ -34,11 +32,7 @@ final class MapRenderer {
     private final CityMap map;
     private final Map<Integer, Color> lineColors;
 
-    private static final int AREA_RADIUS = 13;
-    private final ServiceArea area;
-
-    MapRenderer(CityMap map, Map<Integer, Color> lineColors, ServiceArea area) {
-        this.area = area;
+    MapRenderer(CityMap map, Map<Integer, Color> lineColors) {
         this.map = map;
         this.lineColors = lineColors;
     }
@@ -81,14 +75,11 @@ final class MapRenderer {
         }
     }
 
-    // FAIT Q10 (★★, bonus) : colorer la zone à K tronçons ou moins d'un arrêt, trouvée par un BFS — voir docs/QUESTIONS.md
+    // TODO Q10 (★★, bonus) : colorer la zone à K tronçons ou moins d'un arrêt, trouvée par un BFS — voir docs/QUESTIONS.md
     /** Anneau creux : arrêt de correspondance. Point blanc : arrêt. Point gris : simple intersection. */
     private void drawStops(Graphics2D g) {
         for (int id : map.intersectionIds()) {
             Node n = map.node(id);
-            if (area.intersections().contains(id)) {
-                fillCircle(g, n, AREA_RADIUS, Palette.SERVICE_AREA);
-            }
             if (map.isTransferStop(id)) {
                 fillCircle(g, n, 9, Palette.STOP);
                 fillCircle(g, n, 5, Palette.BACKGROUND);

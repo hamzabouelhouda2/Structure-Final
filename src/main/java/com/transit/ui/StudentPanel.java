@@ -1,8 +1,7 @@
 package com.transit.ui;
 
-import com.transit.trip.ServiceArea;
-
 import com.transit.engine.Snapshot;
+import com.transit.trip.ServiceArea;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -34,9 +33,12 @@ class StudentPanel extends JPanel {
     private final String zone;
 
     StudentPanel(ServiceArea area) {
-        zone = area.stop() == -1 ? "Aucun arrêt desservi" :
-                "Zone de " + area.minutes() + " min autour de l’arrêt " + area.stop()
-                        + " — " + area.intersections().size() + " intersections en bleu clair";
+        if (area.stop() == -1) {
+            zone = "Aucun arrêt desservi";
+        } else {
+            zone = "Zone de " + area.minutes() + " min autour de l’arrêt " + area.stop()
+                    + " — " + area.intersectionCount() + " intersections";
+        }
         setBackground(Palette.BACKGROUND);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setAlignmentX(Component.LEFT_ALIGNMENT);

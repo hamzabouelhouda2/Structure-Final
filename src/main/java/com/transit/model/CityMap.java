@@ -96,15 +96,18 @@ public final class CityMap {
 
     /** En cas d'égalité, garde la première intersection. Sans intersection, son identifiant vaut -1. */
     public GraphStats graphStats() {
-        int count = 0, total = 0, deadEnds = 0;
-        int busiestId = -1, maxDegree = 0;
+        int count = 0;
+        int totalDegree = 0;
+        int deadEnds = 0;
+        int busiestId = -1;
+        int maxDegree = 0;
         for (Node node : nodes) {
             if (node.type() != Node.Type.INTERSECTION) {
                 continue;
             }
             int degree = neighbors(node.id()).length;
             count++;
-            total += degree;
+            totalDegree += degree;
             if (degree == 1) {
                 deadEnds++;
             }
@@ -113,7 +116,11 @@ public final class CityMap {
                 maxDegree = degree;
             }
         }
-        return new GraphStats(count == 0 ? 0 : (double) total / count, busiestId, maxDegree, deadEnds);
+        double average = 0;
+        if (count > 0) {
+            average = (double) totalDegree / count;
+        }
+        return new GraphStats(average, busiestId, maxDegree, deadEnds);
     }
 
     public int width() {

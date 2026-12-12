@@ -1,7 +1,6 @@
 package com.transit.trip;
 
 import com.transit.model.TestMaps;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -13,11 +12,11 @@ class ServiceAreaTest {
 
     @Test
     void zeroMinutesIncludesOnlyTheTransferStop() {
-        assertEquals(new ServiceArea(2, 0, Set.of(2)), ServiceArea.aroundBusiestStop(TestMaps.cross(), 0));
+        assertEquals(new ServiceArea(2, 0, 1), ServiceArea.aroundBusiestStop(TestMaps.cross(), 0));
     }
 
     @Test
     void zoneExcludesRoadPointsAndIncludesTheBoundary() {
-        assertEquals(Set.of(0, 2), ServiceArea.aroundBusiestStop(TestMaps.street(), 2).intersections());
+        assertEquals(2, ServiceArea.aroundBusiestStop(TestMaps.street(), 2).intersectionCount());
     }
 }

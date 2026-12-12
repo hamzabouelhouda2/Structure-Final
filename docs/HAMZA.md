@@ -125,26 +125,27 @@ Le moteur produit des Snapshot sans connaître Swing. L’interface décide quan
 - CityReport relie bus_line_nodes.node à nodes.id pour retrouver le type du nœud.
 - WHERE garde les intersections, GROUP BY rassemble les passages de chaque ligne et COUNT compte ses arrêts.
 - La deuxième requête inclut les points de route. Le tri décroissant et LIMIT 1 gardent la plus longue ligne, puis le plus petit numéro en cas d’égalité.
-- Avec P passages, V nœuds et L lignes, une recherche par clé entière indexée coûte O(log V). Avec le parcours par ligne et le tri final, prévoir O(P log V + L log L) et O(L) de résultats Java. SQLite peut aussi utiliser un espace temporaire de groupement selon son plan.
-- Le SQL évite de transférer tous les passages dans une nouvelle collection Java. Sur une carte déjà en RAM, un parcours Java éviterait cependant la relecture de la base.
+- Pour P passages et L lignes, Java reçoit seulement L comptes et au plus une ligne gagnante. Il utilise O(L) en temps et en mémoire.
+- Avec les index du projet, SQLite peut parcourir les P passages par ligne, chercher chaque nœud parmi V en O(log V) et trier les L totaux en O(L log L). Le coût estimé est O(P log V + L log L).
+- En Java, on pourrait compter avec une boucle par ligne. Ici, le SQL fait déjà le regroupement et le tri avant de renvoyer les résultats.
 - La ligne 91 compte 11 arrêts et 52 nœuds. Les sept lignes sont présentes dans la console.
 
 ### Q10 — Zone accessible
 
 - ServiceArea choisit le premier arrêt maximisant linesAt(id).size(). Le départ reçoit la distance 0.
 - ArrayDeque retire en tête et ajoute en queue. Tous les nœuds situés à d sont donc traités avant ceux à d + 1.
-- La distance passe de −1 à sa valeur finale dès l’ajout. Un nœud ne rejoint la file qu’une fois.
+- Le tableau des distances sert aussi à savoir si un nœud a été visité. Une valeur de −1 indique un nœud encore inconnu. On inscrit la distance avant de le mettre en file.
 - En profondeur, la première visite pourrait suivre un détour. Le BFS donne la distance minimale en tronçons.
 - Temps O(V + E), mémoire O(V). Les points de route comptent dans le trajet mais seules les intersections figurent dans le résultat.
-- MainWindow partage le calcul entre StudentPanel et MapRenderer. Sur la carte par défaut, 16 intersections sont à dix minutes ou moins de l’arrêt 1, départ compris.
+- Le calcul se fait une fois au lancement. StudentPanel affiche le nombre obtenu. Sur la carte par défaut, 16 intersections sont à dix minutes ou moins de l’arrêt 1, départ compris.
 
 ### Q14 — Trajets Uber
 
-- Roads.fastestRoute appelle bfsRoute. Le premier passage fixe le prédécesseur. La remontée depuis la cible est inversée pour rendre les deux extrémités dans le bon ordre.
+- Roads.fastestRoute appelle bfsRoute. Pour chaque nœud découvert, previous garde le nœud qui y mène. buildRoute part de l’arrivée et remonte jusqu’au départ, puis inverse la liste.
 - Minimiser les tronçons minimise les minutes puisque chaque tronçon prend une minute.
 - Si A–C coûte 9 et A–B puis B–C coûtent 1 chacun, BFS choisirait le tronçon direct à 9 alors que Dijkstra trouverait le coût 2.
 - Le BFS prend O(V + E) en temps et O(V) de mémoire. Dijkstra avec la file du projet prend O((V + E) log V) sur un graphe simple et jusqu’à O(V + E) de mémoire.
-- RouteBenchmark, Java 21, graine 42, 200 échauffements par méthode puis les mêmes 1 000 couples sur la ville par défaut. BFS 18,85 ms et Dijkstra 115,32 ms, longueurs identiques. Une seule mesure, sensible à la machine et à l’ordre de passage.
+- RouteBenchmark, Java 21, graine 42, 200 échauffements par méthode puis les mêmes 1 000 couples sur la ville par défaut. BFS 17,29 ms et Dijkstra 192,04 ms, longueurs identiques. Une seule mesure, sensible à la machine et à l’ordre de passage.
 - Sur street, la route de 4 à 0 suit 4 → 2 → 1 → 0. Pour un départ égal à l’arrivée, la liste contient seulement ce nœud.
 
 ## D. Test individuel retenu — map
