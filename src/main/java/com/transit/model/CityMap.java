@@ -91,7 +91,38 @@ public final class CityMap {
         return Map.copyOf(index);
     }
 
-    // TODO Q5 (★) : degré moyen, intersection la plus connectée, culs-de-sac (listes d'adjacence) — voir docs/QUESTIONS.md
+    // FAIT Q5 (★) : degré moyen, intersection la plus connectée, culs-de-sac (listes d'adjacence) — voir docs/QUESTIONS.md
+    public record GraphStats(double averageDegree, int busiestId, int maxDegree, int deadEnds) {}
+
+    /** En cas d'égalité, garde la première intersection. Sans intersection, son identifiant vaut -1. */
+    public GraphStats graphStats() {
+        int count = 0;
+        int totalDegree = 0;
+        int deadEnds = 0;
+        int busiestId = -1;
+        int maxDegree = 0;
+        for (Node node : nodes) {
+            if (node.type() != Node.Type.INTERSECTION) {
+                continue;
+            }
+            int degree = neighbors(node.id()).length;
+            count++;
+            totalDegree += degree;
+            if (degree == 1) {
+                deadEnds++;
+            }
+            if (busiestId == -1 || degree > maxDegree) {
+                busiestId = node.id();
+                maxDegree = degree;
+            }
+        }
+        double average = 0;
+        if (count > 0) {
+            average = (double) totalDegree / count;
+        }
+        return new GraphStats(average, busiestId, maxDegree, deadEnds);
+    }
+
     public int width() {
         return width;
     }
