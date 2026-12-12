@@ -67,7 +67,9 @@ public final class Simulation implements Runnable {
             ubers.add(new Uber("UBER-" + i, map, start, random, uberRequests));
         }
         TripPlanner planner = new TripPlanner(map, settings.customers().transferMinutes());
-        spawner = new CustomerSpawner(map, planner, random, settings.customers());
+        // Les déplacements des Uber ne doivent pas changer les demandes des clients.
+        Random demandRandom = new Random(settings.seed());
+        spawner = new CustomerSpawner(map, planner, demandRandom, settings.customers());
         publishSnapshot();
     }
 
