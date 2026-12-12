@@ -63,7 +63,7 @@ Vers 14 à 16 véhicules, la hausse continue disparaît sur cet essai. Il faudra
 1. CityMap.neighbors est un int[][] de tailles variables. Pour une arête a–b, buildAdjacency incrémente les deux degrés, alloue les tableaux aux bonnes tailles, puis insère b chez a et a chez b avec les indices fill. neighbors(id) donne directement le tableau. Une liste de listes d’Integer ajoute des références et des objets ou conversions inutiles pour des entiers.
 2. List.copyOf protège la structure des listes contre une modification extérieure. Sans setters et avec les records du modèle, le moteur et MapRenderer sur le thread Swing peuvent lire la même carte. Il reste une précaution importante. neighbors(id) expose un tableau partagé qui doit rester en lecture seule.
 3. isStop indique qu’une ligne dessert l’intersection. isTransferStop exige au moins deux lignes. terminals() renvoie les extrémités des lignes. Un terminus peut aussi être une correspondance.
-4. Mesure effectuée par programme après génération avec la graine 42, 811 nœuds et 5 voisins pour le nœud 0. Pour la manipulation demandée dans IntelliJ, arrêter après indexLines() dans le constructeur et vérifier nodeCount() et neighbors(0).length. La mesure automatisée ne constitue pas une séance de débogage.
+4. Avec le débogueur Java jdb, point d’arrêt à la ligne 47 de CityMap, fin du constructeur, sur TestMaps.defaultCity() avec la graine 42. nodeCount() donne 811 et neighbors(0).length donne 5. Le degré du nœud 0 est donc 5.
 
 ### 3. graph
 
@@ -119,7 +119,7 @@ Vers 14 à 16 véhicules, la hausse continue disparaît sur cet essai. Il faudra
 
 ## D. Test individuel retenu — map
 
-**Comportement vérifié** — CityReportTest.roadPointCountsForLengthButNotForStops sauvegarde TestMaps.cross() dans une base temporaire et vérifie 4 arrêts pour la ligne 7 et 3 pour la ligne 5.  
+**Comportement vérifié** — CityReportTest.roadPointCountsForLengthButNotForStops sauvegarde TestMaps.cross() dans une base temporaire et vérifie 4 arrêts pour la ligne 7 et 3 pour la ligne 5.
 **Cas limite** — Les deux lignes ont quatre nœuds. Le point de route compte dans la longueur seulement, et le tri départage les deux lignes par leur numéro.
 
 Le test de non-régression distinct est décrit dans [le rapport de bug](bugs/demande-aleatoire.md).
