@@ -79,6 +79,36 @@ Vers 14 à 16 véhicules, la hausse continue disparaît sur cet essai. Il faudra
 3. MapStore.loadOrGenerate compare la valeur de meta pour fingerprint à la version du schéma, la graine et Settings.City. Une table absente ou une empreinte différente provoque une génération puis une sauvegarde. Changer uniquement la capacité ne change pas la carte.
 4. MapStore.load reconstruit CityMap en mémoire et ferme la connexion. Les agents consultent les voisins en RAM sans attendre SQLite à chaque tick. CityReport lit la base avant le démarrage du moteur.
 
+### 10.1. Dépendances entre les neuf paquetages
+
+Une flèche de A vers B indique que A utilise des classes de B. Le point d’entrée Main reste en dehors de ces neuf paquetages.
+
+```mermaid
+flowchart TD
+    ui --> engine
+    ui --> agent
+    ui --> model
+    ui --> settings
+    ui --> trip
+    engine --> agent
+    engine --> metrics
+    engine --> model
+    engine --> settings
+    engine --> trip
+    agent --> metrics
+    agent --> model
+    agent --> trip
+    metrics --> model
+    trip --> graph
+    trip --> model
+    trip --> settings
+    map --> graph
+    map --> model
+    map --> settings
+```
+
+Le moteur produit des Snapshot sans connaître Swing. L’interface décide quand les lire et comment les dessiner. Cette séparation permet par exemple d’appeler Simulation.tick() dans un test sans ouvrir de fenêtre. Aucune des huit autres composantes ne dépend de ui.
+
 ## C. Développement — Hamza
 
 ### Q5 — Portrait du graphe
