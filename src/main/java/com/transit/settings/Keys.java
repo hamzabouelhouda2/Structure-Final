@@ -1,5 +1,6 @@
 package com.transit.settings;
 
+import java.util.List;
 import java.util.Properties;
 
 /** Lit dans les propriétés des valeurs typées et vérifiées (plage), avec des messages d'erreur qui nomment la clé. */
@@ -27,6 +28,15 @@ final class Keys {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(key + " = " + raw + " : un nombre est attendu (ex. 0.4)");
         }
+    }
+
+    /** Un mot parmi ceux permis (FAIT Q15). */
+    String choice(String key, List<String> allowed) {
+        String raw = raw(key);
+        if (!allowed.contains(raw)) {
+            throw new IllegalArgumentException(key + " = " + raw + " : valeurs permises " + allowed);
+        }
+        return raw;
     }
 
     private String raw(String key) {

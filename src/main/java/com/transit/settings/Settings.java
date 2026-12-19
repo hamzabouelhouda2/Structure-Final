@@ -5,6 +5,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
 
 /**
@@ -18,7 +20,30 @@ import java.util.Properties;
 public record Settings(long seed, City city, Fleet fleet, Customers customers, Fares fares, int ticksPerSecond) {
 
     /** Changer l'une de ces valeurs régénère la carte. */
-    public record City(int width, int height, double intersectionSpacing, int busLines) {
+    public record City(int width, int height, double intersectionSpacing, int busLines, RoadLayoutMode roadLayout) {
+    }
+
+    /** FAIT Q15 : la façon de placer les intersections ; dans un scénario, on écrit le mot-clé ({@code damier}). */
+    public enum RoadLayoutMode {
+        /** Au hasard, reliées par un graphe de Gabriel : des rues en tous sens. */
+        ORGANIC("organique"),
+        /** Sur une grille, comme un quartier nord-américain : des rues droites à angle droit. */
+        GRID("damier");
+
+        private final String keyword;
+
+        RoadLayoutMode(String keyword) {
+            this.keyword = keyword;
+        }
+
+        /** Les mots-clés permis dans un scénario. */
+        static List<String> keywords() {
+            return Arrays.stream(values()).map(mode -> mode.keyword).toList();
+        }
+
+        static RoadLayoutMode fromKeyword(String keyword) {
+            return Arrays.stream(values()).filter(mode -> mode.keyword.equals(keyword)).findFirst().orElseThrow();
+        }
     }
 
     public record Fleet(int busesPerLine, int busCapacity, int ubers) {
@@ -86,7 +111,8 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                         (int) keys.integer("city.width", 800, 4800),
                         (int) keys.integer("city.height", 600, 3200),
                         keys.decimal("city.intersectionSpacing", 80, 400),
-                        (int) keys.integer("city.busLines", 1, 20)),
+                        (int) keys.integer("city.busLines", 1, 20),
+                        RoadLayoutMode.fromKeyword(keys.choice("city.roadLayout", RoadLayoutMode.keywords()))),
                 new Fleet(
                         (int) keys.integer("fleet.busesPerLine", 1, 10),
                         (int) keys.integer("fleet.busCapacity", 1, 100),
