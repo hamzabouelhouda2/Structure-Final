@@ -1,6 +1,7 @@
 package com.transit.agent;
 
 import com.transit.map.MapGenerator;
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.trip.Fares;
 import com.transit.model.CityMap;
@@ -62,7 +63,7 @@ class UberTest {
     void picksUpTheWaitingCustomerAndDropsThemOff() {
         CityMap map = TestMaps.street();
         Metrics metrics = new Metrics();
-        Customer customer = new Customer(0, List.of(new UberRide(4, 0)), 0, new BusStops(), metrics, FARES);
+        Customer customer = new Customer(0, List.of(new UberRide(4, 0)), 0, new BusStops(), metrics, new EventLog(), FARES);
         UberRequests requests = new UberRequests();
         Uber uber = new Uber("U", map, 3, new Random(1), requests);
 
@@ -86,7 +87,7 @@ class UberTest {
     @Test
     void aFreeUberIgnoresCustomersAlreadyClaimed() {
         CityMap map = TestMaps.street();
-        Customer customer = new Customer(0, List.of(new UberRide(4, 0)), 0, new BusStops(), new Metrics(), FARES);
+        Customer customer = new Customer(0, List.of(new UberRide(4, 0)), 0, new BusStops(), new Metrics(), new EventLog(), FARES);
         UberRequests requests = new UberRequests();
         requests.refresh(List.of(customer));
         Uber first = new Uber("U1", map, 3, new Random(1), requests);
@@ -101,7 +102,7 @@ class UberTest {
     @Test
     void stopsOneMinuteToPickUpTheCustomer() {
         CityMap map = TestMaps.street();
-        Customer customer = new Customer(0, List.of(new UberRide(3, 0)), 0, new BusStops(), new Metrics(), FARES);
+        Customer customer = new Customer(0, List.of(new UberRide(3, 0)), 0, new BusStops(), new Metrics(), new EventLog(), FARES);
         UberRequests requests = new UberRequests();
         Uber uber = new Uber("U", map, 3, new Random(1), requests); // déjà sur place
 

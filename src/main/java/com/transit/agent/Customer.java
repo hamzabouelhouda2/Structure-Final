@@ -1,5 +1,7 @@
 package com.transit.agent;
 
+import com.transit.metrics.Event;
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.trip.BusRide;
 import com.transit.trip.Fares;
@@ -38,6 +40,7 @@ public final class Customer implements Agent {
     private final long spawnTick;
     private final BusStops stops;
     private final Metrics metrics;
+    private final EventLog eventLog;
     private final Fares fares;
 
     private final AtomicReference<State> state = new AtomicReference<>(State.WAITING);
@@ -49,7 +52,8 @@ public final class Customer implements Agent {
     private Bus bus;
 
     /** @param trip non vide, chaque course partant de là où la précédente se termine */
-    public Customer(int id, List<? extends Ride> trip, long spawnTick, BusStops stops, Metrics metrics, Fares fares) {
+    public Customer(int id, List<? extends Ride> trip, long spawnTick, BusStops stops, Metrics metrics,
+                    EventLog eventLog, Fares fares) {
         if (trip.isEmpty()) {
             throw new IllegalArgumentException("Customer " + id + " has nowhere to go");
         }
@@ -59,6 +63,7 @@ public final class Customer implements Agent {
         this.waitingSince = spawnTick;
         this.stops = stops;
         this.metrics = metrics;
+        this.eventLog = eventLog;
         this.fares = fares;
     }
 
@@ -96,6 +101,7 @@ public final class Customer implements Agent {
                 bus = candidate;
                 setState(State.IN_TRANSIT);
                 metrics.recordBoarding(currentTick - waitingSince);
+                eventLog.publish(new Event(currentTick, "client " + id + " monte dans le " + candidate.id()));
                 payBusFareOnce();
                 return;
             }
@@ -155,11 +161,13 @@ public final class Customer implements Agent {
         if (rideIndex == trip.size() - 1) {
             setState(State.ARRIVED);
             metrics.recordDelivery(currentTick - spawnTick, paidCents);
+            eventLog.publish(new Event(currentTick, "client " + id + " arrivé à destination"));
         } else {
             rideIndex++;
             waitingSince = currentTick;
             setState(State.WAITING);
             metrics.recordTransfer();
+            eventLog.publish(new Event(currentTick, "client " + id + " : correspondance à l'arrêt " + currentRide().from()));
         }
     }
 

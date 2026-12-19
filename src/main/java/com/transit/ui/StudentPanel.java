@@ -58,7 +58,8 @@ class StudentPanel extends JPanel {
         // FAIT Q9 : statistiques SQL dans la console
         // FAIT Q10 : nombre d'intersections dans la zone de K minutes autour de l'arrêt le plus desservi
         lines.add(zone);
-        // TODO Q11 : les 10 derniers événements, le plus récent en haut
+        // FAIT Q11 : les 10 derniers événements, le plus récent en haut
+        snapshot.latestEvents().forEach(event -> lines.add(event.tick() + " · " + event.text()));
         show(lines.isEmpty() ? List.of(EMPTY) : lines);
     }
 

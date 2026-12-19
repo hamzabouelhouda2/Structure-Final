@@ -5,6 +5,7 @@ import com.transit.agent.BusStops;
 import com.transit.agent.Customer;
 import com.transit.agent.Uber;
 import com.transit.agent.UberRequests;
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.model.BusLine;
 import com.transit.model.CityMap;
@@ -45,6 +46,7 @@ public final class Simulation implements Runnable {
     private final List<Customer> customers = new ArrayList<>();
     private final BusStops busStops = new BusStops();
     private final Metrics metrics = new Metrics();
+    private final EventLog eventLog = new EventLog();
     private final UberRequests uberRequests = new UberRequests();
     private final CustomerSpawner spawner;
 
@@ -131,17 +133,18 @@ public final class Simulation implements Runnable {
 
         // 4. Bilan (un par un)
         // TODO Q8 (★★) : retirer les clients qui abandonnent, avec une PriorityQueue triée par échéance — voir docs/QUESTIONS.md
-        // TODO Q11 (★★★) : vider le journal des événements (ConcurrentLinkedQueue) et garder les 10 derniers — voir docs/QUESTIONS.md
+        // FAIT Q11 (★★★) : le moteur vide le journal des événements publiés par les clients et garde les 10 derniers
+        eventLog.drain();
         customers.removeIf(c -> c.state() == Customer.State.ARRIVED);
         for (List<Ride> trip : spawner.nextTrips()) {
-            customers.add(new Customer(nextCustomerId++, trip, tick, busStops, metrics, fares));
+            customers.add(new Customer(nextCustomerId++, trip, tick, busStops, metrics, eventLog, fares));
             metrics.recordSpawn();
         }
         publishSnapshot();
     }
 
     private void publishSnapshot() {
-        snapshot = Snapshot.capture(tick, buses, ubers, customers, metrics, tickPeriodNanos());
+        snapshot = Snapshot.capture(tick, buses, ubers, customers, metrics, eventLog, tickPeriodNanos());
     }
 
     private long tickPeriodNanos() {

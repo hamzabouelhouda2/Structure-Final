@@ -1,6 +1,7 @@
 package com.transit.agent;
 
 import com.transit.engine.Simulation;
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.trip.Fares;
 import com.transit.model.CityMap;
@@ -71,7 +72,7 @@ class CustomerTest {
         List<Bus> buses = List.of(
                 new Bus("5A", cross.busLines().get(0), cross, 40, 0),
                 new Bus("7A", cross.busLines().get(1), cross, 40, 0));
-        Customer customer = new Customer(0, new TripPlanner(cross, TRANSFER_MINUTES).planByBus(0, 6), 0, crossStops, metrics, FARES);
+        Customer customer = new Customer(0, new TripPlanner(cross, TRANSFER_MINUTES).planByBus(0, 6), 0, crossStops, metrics, new EventLog(), FARES);
         assertEquals(List.of(new BusRide(5, 0, 2), new BusRide(7, 2, 6)), customer.trip());
 
         for (int i = 0; i < 2_000 && customer.state() != Customer.State.ARRIVED; i++) {
@@ -122,7 +123,7 @@ class CustomerTest {
     }
 
     private Customer customer(int origin, int destination) {
-        return new Customer(0, List.of(new BusRide(5, origin, destination)), tick, stops, metrics, FARES);
+        return new Customer(0, List.of(new BusRide(5, origin, destination)), tick, stops, metrics, new EventLog(), FARES);
     }
 
     /** Mêmes phases que {@link Simulation#tick()}, sur un seul thread. */
