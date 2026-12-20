@@ -49,7 +49,8 @@ class StudentPanel extends JPanel {
 
     void refresh(Snapshot snapshot) {
         List<String> lines = new ArrayList<>();
-        // TODO Q1 : plus longue attente avant de monter
+        // FAIT Q1 : plus longue attente avant de monter
+        lines.add(String.format("Plus longue attente : %.0f min", snapshot.stats().longestWaitMinutes()));
         // TODO Q2 : clients en attente, ligne par ligne
         // TODO Q3 : taux d'occupation moyen des bus et bus le plus chargé
         // TODO Q8 : nombre de clients qui ont abandonné

@@ -1,6 +1,7 @@
 package com.transit.metrics;
 
 import com.transit.model.Time;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
@@ -8,6 +9,7 @@ import java.util.concurrent.atomic.LongAdder;
  *
  * <p>{@code LongAdder} plutôt que {@code AtomicLong} : beaucoup de threads écrivent, l'interface lit rarement,
  * et LongAdder répartit la contention sur plusieurs cellules au lieu de répéter un seul CAS.
+ * Seule exception : {@link #longestWaitTicks}, un maximum et non une somme.
  */
 public final class Metrics {
 
@@ -15,6 +17,8 @@ public final class Metrics {
     private final LongAdder boarded = new LongAdder();
     private final LongAdder delivered = new LongAdder();
     private final LongAdder totalWaitTicks = new LongAdder();
+    /** Le record d'attente : {@code AtomicLong}, car comparer puis remplacer doit être une seule étape atomique. */
+    private final AtomicLong longestWaitTicks = new AtomicLong();
     private final LongAdder totalTripTicks = new LongAdder();
     private final LongAdder transfers = new LongAdder();
     private final LongAdder busFares = new LongAdder();
@@ -27,10 +31,11 @@ public final class Metrics {
         spawned.increment();
     }
 
-    // TODO Q1 (★) : garder la plus longue attente avec un AtomicLong (accumulateAndGet) — voir docs/QUESTIONS.md
+    // FAIT Q1 (★) : la plus longue attente est gardée dans un AtomicLong (accumulateAndGet) — voir docs/QUESTIONS.md
     public void recordBoarding(long waitTicks) {
         boarded.increment();
         totalWaitTicks.add(waitTicks);
+        longestWaitTicks.accumulateAndGet(waitTicks, Math::max);
     }
 
     /**
@@ -72,6 +77,11 @@ public final class Metrics {
     /** Attente moyenne à un arrêt avant chaque montée, en minutes simulées. */
     public double averageWaitMinutes() {
         return average(totalWaitTicks.sum(), boarded.sum());
+    }
+
+    /** Le record d'attente avant une montée, en minutes simulées (0 avant la première montée). */
+    public double longestWaitMinutes() {
+        return Time.ticksToMinutes(longestWaitTicks.get());
     }
 
     /** Trajet porte-à-porte moyen (attentes + courses + correspondances), en minutes simulées. */
