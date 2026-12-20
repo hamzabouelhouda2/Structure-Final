@@ -16,6 +16,7 @@ import com.transit.trip.TripPlanner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -47,6 +48,7 @@ public final class Simulation implements Runnable {
     private final Metrics metrics = new Metrics();
     private final UberRequests uberRequests;
     private final CustomerSpawner spawner;
+    private final WorkerPool workers;
 
     private final int ticksPerSecond;
     private final Fares fares;
@@ -60,6 +62,7 @@ public final class Simulation implements Runnable {
         Random random = new Random(settings.seed());
         this.ticksPerSecond = settings.ticksPerSecond();
         this.fares = Fares.of(settings.fares());
+        this.workers = new WorkerPool(settings.workerThreads());
         this.uberRequests = new UberRequests(settings.fleet().uberDispatch());
         addBuses(map, settings.fleet());
         List<Integer> intersections = map.intersectionIds();
@@ -92,8 +95,17 @@ public final class Simulation implements Runnable {
         return thread;
     }
 
+    /** Fait tourner le moteur jusqu'à ce que son thread soit interrompu, puis libère les ouvriers. */
     @Override
     public void run() {
+        try (workers) {
+            runAtFixedRate();
+        } catch (CancellationException e) {
+            // Interrompu au milieu d'un tick : ce tick est abandonné et le dernier snapshot publié reste valide.
+        }
+    }
+
+    private void runAtFixedRate() {
         long nextTick = System.nanoTime();
         while (!Thread.currentThread().isInterrupted()) {
             if (!paused) {
@@ -122,13 +134,13 @@ public final class Simulation implements Runnable {
         // 2. Uber (en parallèle) : les Uber libres se disputent les demandes ouvertes
         // TODO Q12 (★★★) : un dispatcher central qui apparie Uber et clients (PriorityQueue de paires) — voir docs/QUESTIONS.md
         uberRequests.refresh(customers);
-        ubers.parallelStream().forEach(u -> u.update(tick));
+        workers.forEach(ubers, u -> u.update(tick));
 
         // 3. Clients (en parallèle), en deux temps : tout le monde descend, puis tout le monde monte.
-        //    parallelStream() ne rend la main qu'une fois tous les clients traités.
-        // TODO Q13 (★★★) : remplacer parallelStream par un ExecutorService (invokeAll) — voir docs/QUESTIONS.md
-        customers.parallelStream().forEach(c -> c.getOffIfArrived(tick));
-        customers.parallelStream().forEach(c -> c.boardIfPossible(tick));
+        //    workers.forEach() ne rend la main qu'une fois tous les clients traités.
+        // FAIT Q13 (★★★) : ExecutorService et invokeAll (WorkerPool) au lieu de parallelStream — voir docs/QUESTIONS.md
+        workers.forEach(customers, c -> c.getOffIfArrived(tick));
+        workers.forEach(customers, c -> c.boardIfPossible(tick));
 
         // 4. Bilan (un par un)
         // TODO Q8 (★★) : retirer les clients qui abandonnent, avec une PriorityQueue triée par échéance — voir docs/QUESTIONS.md
