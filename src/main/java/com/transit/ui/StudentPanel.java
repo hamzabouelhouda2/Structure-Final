@@ -1,5 +1,6 @@
 package com.transit.ui;
 
+import com.transit.engine.BusOccupancy;
 import com.transit.engine.Snapshot;
 import com.transit.trip.ServiceArea;
 
@@ -52,13 +53,21 @@ class StudentPanel extends JPanel {
         // FAIT Q1 : plus longue attente avant de monter
         lines.add(String.format("Plus longue attente : %.0f min", snapshot.stats().longestWaitMinutes()));
         // TODO Q2 : clients en attente, ligne par ligne
-        // TODO Q3 : taux d'occupation moyen des bus et bus le plus chargé
+        // FAIT Q3 : taux d'occupation moyen des bus et bus le plus chargé
+        lines.add(describe(snapshot.stats().busOccupancy()));
         // TODO Q8 : nombre de clients qui ont abandonné
         // FAIT Q9 : statistiques SQL dans la console
         // FAIT Q10 : nombre d'intersections dans la zone de K minutes autour de l'arrêt le plus desservi
         lines.add(zone);
         // TODO Q11 : les 10 derniers événements, le plus récent en haut
         show(lines.isEmpty() ? List.of(EMPTY) : lines);
+    }
+
+    private static String describe(BusOccupancy occupancy) {
+        String average = String.format("Occupation moyenne : %.0f %%", occupancy.averageRate() * 100);
+        return occupancy.busiest()
+                .map(bus -> average + " — plus chargé : " + bus.id() + " (" + bus.passengers() + "/" + bus.capacity() + ")")
+                .orElse(average);
     }
 
     /** Du HTML de largeur fixe : Swing passe alors à la ligne au lieu de couper le texte. */
