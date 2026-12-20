@@ -48,6 +48,7 @@ où chaque clé est aussi commentée).
 | `fleet.busesPerLine` | 2 | 1 – 10 | Bus par ligne, répartis régulièrement sur l'aller-retour. |
 | `fleet.busCapacity` | 5 | 1 – 100 | Places par bus. Plein = FULL, il refuse les clients. |
 | `fleet.ubers` | 5 | 0 – 100 | Nombre d'Uber (un client à la fois chacun). |
+| `fleet.uberDispatch` | nearest | nearest, fifo | Client choisi par un Uber libre : le plus proche, ou celui qui attend depuis le plus longtemps. |
 | `customers.perMinute` | 2 | 0 – 100 | Débit de nouveaux clients (par minute simulée) sur les ticks où des clients apparaissent. |
 | `customers.spawnEveryTicks` | 3 | 1 – 600 | Les clients n'apparaissent qu'un tick sur N. **Débit réel = `perMinute` ÷ `spawnEveryTicks`** (défaut : ≈ 0,67/min). |
 | `customers.rushHourFactor` | 10 | 1 – 50 | Multiplicateur du bouton « Heure de pointe ». |
@@ -73,6 +74,7 @@ Appuyez vos réponses sur des **chiffres** du tableau de bord.
 | `plus-de-bus` | 4 bus par ligne (5 places) | Même nombre total de places que des bus de 10 : qu'est-ce qui réduit le plus l'**attente** ? Pourquoi la fréquence compte-t-elle autant que la capacité ? |
 | `sans-uber` | Aucun Uber, aucun client hors réseau | Qui perd le plus quand l'Uber disparaît ? Le prix moyen d'un trajet baisse : est-ce une bonne nouvelle pour tout le monde ? |
 | `flotte-uber` | 5 Uber, 60 % de clients hors réseau | À partir de combien d'Uber la file verte arrête-t-elle de grossir ? Le seuil est-il proportionnel à la demande ? Pourquoi un Uber passe-t-il autant de temps « en route vers le client » ? |
+| `flotte-uber-fifo` | `flotte-uber`, mais les Uber servent le client le plus ancien | Qui gagne et qui perd ? Comparez l'attente moyenne et la plus longue attente avec `flotte-uber`. |
 | `correspondances-cheres` | Correspondance estimée à 30 min | Les clients évitent les correspondances : leurs trajets s'allongent-ils ? Les files se déplacent-elles vers d'autres arrêts ? Que dit ce scénario sur le *coût perçu* d'un trajet ? |
 | `terminus-populaires` | 90 % des clients vont en bout de ligne | Les bus du retour vers le centre sont-ils vides ? Comment une vraie société de transport gérerait-elle ce déséquilibre ? |
 | `ville-dense` | Intersections à 100 px | Combien de nœuds de plus ? Temps de chargement, rythme du moteur en ×16, durée des trajets : qu'est-ce qui change, et pourquoi ? |
