@@ -10,6 +10,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BusTest {
 
@@ -42,6 +44,24 @@ class BusTest {
             bus.update(++tick);
         }
         assertEquals(ticksToLeaveStop2 + 1, tick);
+    }
+
+    @Test
+    void aBusReachingARoadPointIsNotAtAStop() {
+        Bus bus = new Bus("5A", map.busLines().getFirst(), map, 40, 0);
+        BusStops stops = new BusStops();
+        stops.refresh(List.of(bus));
+        assertTrue(bus.isAtStop(), "au départ, le bus est arrêté à l'arrêt 0");
+        assertEquals(List.of(bus), stops.dwellingAt(0));
+
+        long tick = 0;
+        while (bus.currentNode() != 1) {
+            bus.update(++tick);
+        }
+        // cas limite : à ce tick précis, le bus est immobile exactement sur le point de route 1
+        stops.refresh(List.of(bus));
+        assertFalse(bus.isAtStop(), "le nœud 1 est un point de route, pas un arrêt");
+        assertEquals(List.of(), stops.dwellingAt(1), "personne ne doit pouvoir monter ici");
     }
 
     /** Les nœuds distincts visités, dans l'ordre, jusqu'à en avoir {@code count}. */

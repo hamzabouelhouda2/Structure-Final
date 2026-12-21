@@ -40,6 +40,13 @@ class SettingsTest {
     }
 
     @Test
+    void anUnknownDispatchIsRefusedWithTheAllowedValues(@TempDir Path dir) throws IOException {
+        Path scenario = Files.writeString(dir.resolve("s.properties"), "fleet.uberDispatch = random\n");
+        var error = assertThrows(IllegalArgumentException.class, () -> Settings.load(scenario));
+        assertEquals("fleet.uberDispatch = random : valeurs permises : nearest | fifo", error.getMessage());
+    }
+
+    @Test
     void everyBundledScenarioLoadsAndHasADescription() {
         for (String name : Scenarios.names()) {
             Scenarios.load(name);

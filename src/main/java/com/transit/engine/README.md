@@ -5,6 +5,8 @@
 | `Simulation` | Possède tous les agents. Tourne sur son propre thread à `engine.ticksPerSecond` (× la vitesse choisie). |
 | `CustomerSpawner` | Fait apparaître les clients : combien, où (jamais à un terminus), vers où (`terminusShare` vers une fin de ligne, `offNetworkShare` hors réseau en Uber), et planifie leur trajet. |
 | `Snapshot` | Une photo immuable du monde à la fin d'un tick. C'est **la seule chose** que l'interface lit. |
+| `WorkerPool` | Les threads du moteur (`engine.workerThreads`) : découpe une liste d'agents en tranches et attend que toutes soient finies (`invokeAll`). |
+| `BusOccupancy` | Le taux d'occupation de la flotte de bus et le bus le plus chargé, calculés pour chaque `Snapshot`. |
 
 ## Un tick, en 4 phases
 1. **Bus** : avancent, un par un.

@@ -6,16 +6,17 @@ import com.transit.model.Time;
 import com.transit.trip.Roads;
 
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Agent proactif. Libre, il réserve la demande ouverte la plus proche (ou erre, sans jamais faire
- * demi-tour sauf en cul-de-sac) ; ensuite il va chercher le client, le prend à bord, puis roule
- * jusqu'au dépôt, chaque fois par la route la plus rapide. Il s'arrête une minute simulée à la prise
- * en charge et au dépôt, le temps que le client monte ou descende.
+ * Agent proactif. Libre, il réserve une demande ouverte, la plus proche ou la plus ancienne selon le
+ * scénario (ou erre, sans jamais faire demi-tour sauf en cul-de-sac) ; ensuite il va chercher le client,
+ * le prend à bord, puis roule jusqu'au dépôt, chaque fois par la route la plus rapide. Il s'arrête une
+ * minute simulée à la prise en charge et au dépôt, le temps que le client monte ou descende.
  */
 public final class Uber implements Agent {
 
@@ -45,7 +46,7 @@ public final class Uber implements Agent {
     @Override
     public void update(long currentTick) {
         if (customer == null) {
-            claimNearestRequest();
+            claimRequest();
         }
         if (stopTicksLeft > 0) {
             stopTicksLeft--; // arrêté le temps que le client monte ou descende
@@ -62,15 +63,13 @@ public final class Uber implements Agent {
         movement.step();
     }
 
-    /**
-     * Essaie les demandes ouvertes de la plus proche à la plus lointaine ; un autre Uber peut gagner n'importe laquelle.
-     */
-    private void claimNearestRequest() {
-        Node here = map.node(movement.targetNode());
-        List<Customer> byDistance = requests.open().stream()
-                .sorted(Comparator.comparingDouble(c -> here.distanceTo(map.node(c.currentRide().from()))))
-                .toList();
-        for (Customer candidate : byDistance) {
+    /** Essaie les demandes ouvertes dans l'ordre de la stratégie ; un autre Uber peut gagner n'importe laquelle. */
+    private void claimRequest() {
+        Collection<Customer> candidates = switch (requests.dispatch()) {
+            case NEAREST -> requestsByDistance();
+            case FIFO -> requests.open();
+        };
+        for (Customer candidate : candidates) {
             if (candidate.tryClaim()) {
                 customer = candidate;
                 onBoard = false;
@@ -78,6 +77,14 @@ public final class Uber implements Agent {
                 return;
             }
         }
+    }
+
+    /** Les demandes ouvertes, de la plus proche à la plus lointaine à vol d'oiseau. */
+    private List<Customer> requestsByDistance() {
+        Node here = map.node(movement.targetNode());
+        return requests.open().stream()
+                .sorted(Comparator.comparingDouble(c -> here.distanceTo(map.node(c.currentRide().from()))))
+                .toList();
     }
 
     /** À la prise en charge : prend le client à bord. Au dépôt : le fait descendre et redevient libre. */
