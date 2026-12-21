@@ -53,7 +53,10 @@ Une vraie société de transport pourrait mettre plus de bus dans le sens charg�
 
 ### stress-test
 
-Le moteur tient : à ×16, la simulation a mis **[À COMPLÉTER : X secondes]** pour aller de 6 h à 16 h (environ 20 s veut dire qu'il suit les 320 ticks/s demandés). Sans limite de vitesse, il fait environ 5 000 ticks/s, donc il a beaucoup de marge.
+Le moteur tient : à ×16, le tableau de bord affiche un rythme de 320,0 ticks/s à 10 h 30 et de 319,3 ticks/s à 15 h 53, pour 320 visés.
+
+![stress-test à 15 h 53 : rythme du moteur 319,3 ticks/s](captures/stress-test-rythme.jpg)
+ Sans limite de vitesse, il fait environ 5 000 ticks/s, donc il a beaucoup de marge.
 
 Avec un profileur, on a vu ce qui prend le plus de temps :
 - `Snapshot.capture` : 22 %
