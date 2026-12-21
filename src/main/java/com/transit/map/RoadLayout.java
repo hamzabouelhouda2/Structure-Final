@@ -34,8 +34,8 @@ record RoadLayout(List<Point> intersections, List<Edge> roads) {
     // FAIT Q15 (★★★) : second mode de génération, une ville en damier (tableau 2D)
     static RoadLayout generate(Settings.City city, Random rng) {
         return switch (city.roadLayout()) {
-            case ORGANIC -> organic(city, rng);
-            case GRID -> grid(city, rng);
+            case ORGANIQUE -> organic(city, rng);
+            case DAMIER -> grid(city, rng);
         };
     }
 

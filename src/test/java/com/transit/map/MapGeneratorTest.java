@@ -57,7 +57,7 @@ class MapGeneratorTest {
     @EnumSource(Settings.RoadLayoutMode.class)
     void intersectionsRespectMinimumSpacing(Settings.RoadLayoutMode mode) {
         CityMap map = MapGenerator.generate(city(mode), SEED);
-        double minimum = mode == Settings.RoadLayoutMode.GRID
+        double minimum = mode == Settings.RoadLayoutMode.DAMIER
                 ? CITY.intersectionSpacing() - 2 * RoadLayout.GRID_JITTER
                 : CITY.intersectionSpacing();
         List<Integer> ids = map.intersectionIds();
@@ -137,7 +137,7 @@ class MapGeneratorTest {
     /** Q15 : une grille de c colonnes et r rangées a r × (c - 1) routes horizontales et c × (r - 1) verticales. */
     @Test
     void theGridLinksEachIntersectionToItsRightAndLowerNeighbours() {
-        Settings.City grid = city(Settings.RoadLayoutMode.GRID);
+        Settings.City grid = city(Settings.RoadLayoutMode.DAMIER);
         RoadLayout layout = RoadLayout.grid(grid, new Random(SEED));
         int columns = (int) ((grid.width() - 2 * RoadLayout.MARGIN) / grid.intersectionSpacing()) + 1;
         int rows = (int) ((grid.height() - 2 * RoadLayout.MARGIN) / grid.intersectionSpacing()) + 1;

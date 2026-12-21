@@ -1,6 +1,8 @@
 package com.transit.settings;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 /** Lit dans les propriétés des valeurs typées et vérifiées (plage), avec des messages d'erreur qui nomment la clé. */
@@ -30,13 +32,20 @@ final class Keys {
         }
     }
 
-    /** Un mot parmi ceux permis (FAIT Q15). */
-    String choice(String key, List<String> allowed) {
+    /** Une valeur parmi celles d'un {@code enum}, écrite en minuscules dans le scénario. */
+    <E extends Enum<E>> E choice(String key, Class<E> type) {
         String raw = raw(key);
-        if (!allowed.contains(raw)) {
-            throw new IllegalArgumentException(key + " = " + raw + " : valeurs permises " + allowed);
+        for (E option : type.getEnumConstants()) {
+            if (nameOf(option).equals(raw)) {
+                return option;
+            }
         }
-        return raw;
+        List<String> options = Arrays.stream(type.getEnumConstants()).map(Keys::nameOf).toList();
+        throw new IllegalArgumentException(key + " = " + raw + " : valeurs permises : " + String.join(" | ", options));
+    }
+
+    private static String nameOf(Enum<?> option) {
+        return option.name().toLowerCase(Locale.ROOT);
     }
 
     private String raw(String key) {

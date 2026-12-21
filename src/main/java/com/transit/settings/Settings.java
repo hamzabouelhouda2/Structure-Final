@@ -5,8 +5,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Properties;
 
 /**
@@ -15,38 +13,25 @@ import java.util.Properties;
  * <p>Les valeurs par défaut sont à un seul endroit : {@code src/main/resources/simulation.properties},
  * qui documente aussi chaque clé et sa plage permise. Un fichier de scénario en remplace certaines.
  *
- * @param seed graine de tous les choix au hasard (ville, clients, errance des Uber)
+ * @param seed          graine de tous les choix au hasard (ville, clients, errance des Uber)
+ * @param workerThreads threads qui se partagent les phases parallèles d'un tick
  */
-public record Settings(long seed, City city, Fleet fleet, Customers customers, Fares fares, int ticksPerSecond) {
+public record Settings(long seed, City city, Fleet fleet, Customers customers, Fares fares, int ticksPerSecond,
+                       int workerThreads) {
 
     /** Changer l'une de ces valeurs régénère la carte. */
     public record City(int width, int height, double intersectionSpacing, int busLines, RoadLayoutMode roadLayout) {
     }
 
-    /** FAIT Q15 : la façon de placer les intersections ; dans un scénario, on écrit le mot-clé ({@code damier}). */
+    /** FAIT Q15 : la façon de placer les intersections ; dans un scénario, on écrit {@code organique} ou {@code damier}. */
     public enum RoadLayoutMode {
         /** Au hasard, reliées par un graphe de Gabriel : des rues en tous sens. */
-        ORGANIC("organique"),
+        ORGANIQUE,
         /** Sur une grille, comme un quartier nord-américain : des rues droites à angle droit. */
-        GRID("damier");
-
-        private final String keyword;
-
-        RoadLayoutMode(String keyword) {
-            this.keyword = keyword;
-        }
-
-        /** Les mots-clés permis dans un scénario. */
-        static List<String> keywords() {
-            return Arrays.stream(values()).map(mode -> mode.keyword).toList();
-        }
-
-        static RoadLayoutMode fromKeyword(String keyword) {
-            return Arrays.stream(values()).filter(mode -> mode.keyword.equals(keyword)).findFirst().orElseThrow();
-        }
+        DAMIER
     }
 
-    public record Fleet(int busesPerLine, int busCapacity, int ubers) {
+    public record Fleet(int busesPerLine, int busCapacity, int ubers, UberDispatch uberDispatch) {
     }
 
     /**
@@ -112,11 +97,12 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                         (int) keys.integer("city.height", 600, 3200),
                         keys.decimal("city.intersectionSpacing", 80, 400),
                         (int) keys.integer("city.busLines", 1, 20),
-                        RoadLayoutMode.fromKeyword(keys.choice("city.roadLayout", RoadLayoutMode.keywords()))),
+                        keys.choice("city.roadLayout", RoadLayoutMode.class)),
                 new Fleet(
                         (int) keys.integer("fleet.busesPerLine", 1, 10),
                         (int) keys.integer("fleet.busCapacity", 1, 100),
-                        (int) keys.integer("fleet.ubers", 0, 100)),
+                        (int) keys.integer("fleet.ubers", 0, 100),
+                        keys.choice("fleet.uberDispatch", UberDispatch.class)),
                 new Customers(
                         keys.decimal("customers.perMinute", 0, 100),
                         (int) keys.integer("customers.spawnEveryTicks", 1, 600),
@@ -128,6 +114,7 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                         keys.decimal("fares.bus", 0, 50),
                         keys.decimal("fares.uberBase", 0, 50),
                         keys.decimal("fares.uberPerMinute", 0, 10)),
-                (int) keys.integer("engine.ticksPerSecond", 1, 200));
+                (int) keys.integer("engine.ticksPerSecond", 1, 200),
+                (int) keys.integer("engine.workerThreads", 1, 64));
     }
 }

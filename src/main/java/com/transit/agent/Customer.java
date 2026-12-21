@@ -23,7 +23,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <p>Concurrence : les clients sont évalués en parallèle, les Uber aussi, et plusieurs Uber peuvent
  * vouloir réserver le même client pendant le même tick (race n° 2). Les champs ordinaires sont écrits
- * et lus dans des phases différentes ; le fork/join de chaque phase parallèle ordonne ces accès.
+ * et lus dans des phases différentes ; le début et la fin de chaque phase parallèle
+ * (soumission des tâches, retour de {@code invokeAll}) ordonnent ces accès.
  */
 public final class Customer implements Agent {
 
