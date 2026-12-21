@@ -60,28 +60,41 @@ Vers 14 à 16 véhicules, la hausse continue disparaît sur cet essai. Il faudra
 
 ### 1. model
 
-1. CityMap.neighbors est un int[][] de tailles variables. Pour une arête a–b, buildAdjacency incrémente les deux degrés, alloue les tableaux aux bonnes tailles, puis insère b chez a et a chez b avec les indices fill. neighbors(id) donne directement le tableau. Une liste de listes d’Integer ajoute des références et des objets ou conversions inutiles pour des entiers.
-2. List.copyOf protège la structure des listes contre une modification extérieure. Sans setters et avec les records du modèle, le moteur et MapRenderer sur le thread Swing peuvent lire la même carte. Il reste une précaution importante. neighbors(id) expose un tableau partagé qui doit rester en lecture seule.
-3. isStop indique qu’une ligne dessert l’intersection. isTransferStop exige au moins deux lignes. terminals() renvoie les extrémités des lignes. Un terminus peut aussi être une correspondance.
-4. Avec le débogueur Java jdb, point d’arrêt à la ligne 47 de CityMap, fin du constructeur, sur TestMaps.defaultCity() avec la graine 42. nodeCount() donne 811 et neighbors(0).length donne 5. Le degré du nœud 0 est donc 5.
+1. Dans `CityMap`, les voisins sont stockés dans un tableau à deux dimensions `int[][]`. Chaque nœud peut avoir un nombre différent de voisins. La méthode `buildAdjacency` commence par compter le nombre de voisins de chaque nœud pour créer les tableaux avec la bonne taille. Ensuite, si A est connecté à B, on ajoute B dans les voisins de A et inversement. On utilise `fill` pour savoir à quel indice ajouter le prochain voisin. Un tableau de `int` prend moins de mémoire qu’une liste de listes de `Integer`.
+
+2. `List.copyOf` permet d’empêcher la modification des listes de l’extérieur. Comme il n’y a pas de setters et que le modèle utilise des records, le moteur et l’interface graphique peuvent lire la même carte. Par contre, il faut faire attention à `neighbors(id)` puisqu’elle retourne directement le tableau original, donc il ne faut pas le modifier.
+
+3. `isStop` permet de savoir si une intersection est desservie par une ligne de bus. `isTransferStop` vérifie si au moins deux lignes passent par cette intersection. Finalement, `terminals()` retourne les extrémités des lignes de bus. Une intersection peut être un terminus et une correspondance en même temps.
+
+4. J’ai utilisé le débogueur Java `jdb` et j’ai mis un point d’arrêt à la ligne 47 de `CityMap`, à la fin du constructeur. Avec `TestMaps.defaultCity()` et la graine 42, j’ai obtenu 811 pour `nodeCount()` et 5 pour `neighbors(0).length`. Donc, le nœud 0 possède 5 voisins, ce qui veut dire que son degré est de 5.
 
 ### 3. graph
 
-1. ShortestPath.find place des Entry dans une PriorityQueue. Chaque entrée associe un nœud et un coût cumulé. poll() retire le coût minimal. cost contient le meilleur coût connu et previous permet à walkBack de reconstruire la route.
-2. Si un trajet vers X coûte d’abord 9, puis 6, la file peut conserver les deux entrées. Celle à 9 est périmée et ignorée par le test head.cost() > cost.get(head.node()). Rechercher et retirer une entrée arbitraire coûterait un parcours linéaire de la file.
-3. Dans BusLinePlanner, un nœud est une intersection et le coût est la longueur multipliée par 1 + 3 × utilisations. Dans TripPlanner, un Boarding représente un couple arrêt et ligne. BusNetwork facture les tronçons plus la minute d’arrêt ou transferMinutes pour changer de ligne. Dans Roads, un nœud routier rejoint son voisin en une minute. Après Q14, cette troisième utilisation de Dijkstra sert à la comparaison.
-4. Pour V nœuds et E pas, la version à entrées périmées peut ajouter O(V + E) entrées, chacune avec un coût logarithmique. Temps O((V + E) log(V + E)) avec des tables de hachage en coût moyen, soit O((V + E) log V) pour un graphe simple. Mémoire O(V + E) avec la file.
+1. Dans `ShortestPath.find`, on utilise une `PriorityQueue` qui contient des objets `Entry`. Chaque objet contient un nœud et le coût pour s’y rendre. Avec `poll()`, on récupère toujours celui qui a le plus petit coût. On utilise aussi `cost` pour garder le meilleur coût trouvé jusqu’à maintenant et `previous` pour pouvoir reconstruire le chemin à la fin avec `walkBack`.
+
+2. Par exemple, si on trouve un premier chemin vers le nœud X qui coûte 9 et qu’on trouve ensuite un autre chemin qui coûte 6, les deux vont rester dans la file. Quand on va récupérer celui qui coûte 9, la condition `head.cost() > cost.get(head.node())` va permettre de l’ignorer puisqu’on a déjà trouvé un meilleur chemin. Ça évite de devoir parcourir la file pour supprimer l’ancienne entrée, ce qui prendrait O(n).
+
+3. L’algorithme de Dijkstra est utilisé à trois endroits, mais ce qui représente un nœud et la façon de calculer le coût changent.
+
+   - Dans `BusLinePlanner`, un nœud représente une intersection. Le coût est calculé avec la longueur du tronçon multipliée par `1 + 3 × utilisations`. Ça permet d’éviter de toujours utiliser les mêmes routes.
+   - Dans `TripPlanner`, un `Boarding` représente un arrêt et une ligne de bus. Pour rester sur la même ligne, `BusNetwork` compte les tronçons et ajoute une minute d’arrêt. Pour changer de ligne, on utilise `transferMinutes`.
+   - Dans `Roads`, chaque déplacement vers un voisin coûte une minute. Après avoir fait la Q14, cette utilisation de Dijkstra sert à comparer les résultats avec le BFS.
+
+4. Pour la complexité, V représente le nombre de nœuds et E le nombre d’arêtes. Comme on peut avoir plusieurs entrées pour un même nœud dans la file de priorité, on peut avoir jusqu’à O(V + E) entrées. Les opérations d’ajout et de retrait du minimum prennent un temps logarithmique. En supposant que les opérations sur les tables de hachage prennent en moyenne un temps constant, on obtient une complexité en temps de O((V + E) log(V + E)), ce qui revient à O((V + E) log V) pour un graphe simple. Pour la mémoire, on a O(V + E) à cause de la file et des tables de hachage.
 
 ### 9. map
 
-1. RoadLayout.sampleIntersections propose 30 000 positions dans la zone délimitée par les marges. Une position est retenue seulement si toutes les autres sont à au moins intersectionSpacing. Deux points acceptés ne peuvent donc pas être trop proches.
-2. gabrielGraph relie deux intersections si le disque ouvert ayant leur segment pour diamètre ne contient aucune autre intersection. graphIsConnected compte les nœuds atteignables depuis 0. roadsNeverCrossOutsideIntersections examine les paires de tronçons sans sommet commun et refuse une intersection intérieure.
-3. MapStore.loadOrGenerate compare la valeur de meta pour fingerprint à la version du schéma, la graine et Settings.City. Une table absente ou une empreinte différente provoque une génération puis une sauvegarde. Changer uniquement la capacité ne change pas la carte.
-4. MapStore.load reconstruit CityMap en mémoire et ferme la connexion. Les agents consultent les voisins en RAM sans attendre SQLite à chaque tick. CityReport lit la base avant le démarrage du moteur.
+1. La méthode `RoadLayout.sampleIntersections` essaie 30 000 positions aléatoires en respectant les marges de la carte. À chaque fois qu’une position est générée, on vérifie si elle est assez loin des intersections déjà placées. Si la distance est inférieure à `intersectionSpacing`, on ne garde pas cette position. C’est comme ça qu’on évite d’avoir deux intersections trop proches.
+
+2. `gabrielGraph` permet de déterminer quelles intersections vont être reliées ensemble. Si on prend deux intersections et qu’on dessine un cercle dont le diamètre est le segment qui les relie, il ne doit pas y avoir d’autre intersection à l’intérieur pour qu’on puisse les connecter. Ensuite, `graphIsConnected` vérifie si tous les nœuds sont accessibles à partir du nœud 0. Finalement, `roadsNeverCrossOutsideIntersections` vérifie que deux routes ne se croisent pas ailleurs qu’à une intersection.
+
+3. Dans `MapStore.loadOrGenerate`, on vérifie le `fingerprint` enregistré dans la table `meta`. Celui-ci dépend de la version du schéma, de la graine et des paramètres de `Settings.City`. Si la table n’existe pas ou que le `fingerprint` est différent, on génère une nouvelle carte et on la sauvegarde. Par exemple, si je change seulement la capacité des bus, la carte va rester la même puisque ce paramètre ne fait pas partie de `Settings.City`.
+
+4. `MapStore.load` charge les données de SQLite dans un objet `CityMap` en mémoire et ferme ensuite la connexion. Ça permet aux agents d’accéder directement aux données de la carte sans devoir faire une requête SQL à chaque tick de la simulation. Pour ma Q9, `CityReport` fait ses requêtes SQL avant le démarrage du moteur.
 
 ### 10.1. Dépendances entre les neuf paquetages
 
-Une flèche de A vers B indique que A utilise des classes de B. Le point d’entrée Main reste en dehors de ces neuf paquetages.
+Dans le diagramme, une flèche de A vers B veut dire que le paquetage A utilise des classes du paquetage B. Je n’ai pas inclus `Main` puisqu’il représente le point d’entrée du programme et qu’il ne fait pas partie des neuf paquetages.
 
 ```mermaid
 flowchart TD
@@ -99,15 +112,17 @@ flowchart TD
     agent --> model
     agent --> trip
     metrics --> model
-    trip --> graph
+    trip --> GR["graph"]
     trip --> model
     trip --> settings
-    map --> graph
+    map --> GR
     map --> model
     map --> settings
 ```
 
-Le moteur produit des Snapshot sans connaître Swing. L’interface décide quand les lire et comment les dessiner. Cette séparation permet par exemple d’appeler Simulation.tick() dans un test sans ouvrir de fenêtre. Aucune des huit autres composantes ne dépend de ui.
+Ce que j’ai remarqué, c’est qu’aucun des huit autres paquetages ne dépend de `ui`. Le moteur s’occupe de faire fonctionner la simulation et de produire des `Snapshot`. Ensuite, c’est l’interface graphique qui récupère ces informations pour les afficher.
+
+L’avantage de cette séparation, c’est qu’on peut tester le fonctionnement de la simulation sans avoir besoin d’ouvrir une fenêtre. Par exemple, on peut appeler directement `Simulation.tick()` dans un test unitaire.
 
 ## C. Développement — Hamza
 
