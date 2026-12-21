@@ -1,7 +1,5 @@
 # CarNBus — partie de Hamza
 
-Préparation assistée par Codex. Base du professeur b491cd0. La partie A a été refaite sur main (9f01a51). Les autres observations portent sur la branche hamza/graphes. Les questions d’exploration décrivent la version de départ.
-
 ## A. Expérimentation
 
 ### Fiche d'expérience
