@@ -1,5 +1,6 @@
 package com.transit.agent;
 
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.trip.Fares;
 import com.transit.trip.UberRide;
@@ -30,7 +31,7 @@ class ClaimRaceTest {
         Metrics metrics = new Metrics();
         Customer[] customers = new Customer[CUSTOMERS];
         for (int i = 0; i < CUSTOMERS; i++) {
-            customers[i] = new Customer(i, List.of(new UberRide(0, 1)), 0, new BusStops(), metrics, FARES);
+            customers[i] = new Customer(i, List.of(new UberRide(0, 1)), 0, new BusStops(), metrics, new EventLog(), FARES);
         }
         AtomicIntegerArray claims = new AtomicIntegerArray(CUSTOMERS);
         CountDownLatch startGate = new CountDownLatch(1);

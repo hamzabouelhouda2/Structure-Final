@@ -20,7 +20,15 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                        int workerThreads) {
 
     /** Changer l'une de ces valeurs régénère la carte. */
-    public record City(int width, int height, double intersectionSpacing, int busLines) {
+    public record City(int width, int height, double intersectionSpacing, int busLines, RoadLayoutMode roadLayout) {
+    }
+
+    /** FAIT Q15 : la façon de placer les intersections ; dans un scénario, on écrit {@code organique} ou {@code damier}. */
+    public enum RoadLayoutMode {
+        /** Au hasard, reliées par un graphe de Gabriel : des rues en tous sens. */
+        ORGANIQUE,
+        /** Sur une grille, comme un quartier nord-américain : des rues droites à angle droit. */
+        DAMIER
     }
 
     public record Fleet(int busesPerLine, int busCapacity, int ubers, UberDispatch uberDispatch) {
@@ -88,7 +96,8 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                         (int) keys.integer("city.width", 800, 4800),
                         (int) keys.integer("city.height", 600, 3200),
                         keys.decimal("city.intersectionSpacing", 80, 400),
-                        (int) keys.integer("city.busLines", 1, 20)),
+                        (int) keys.integer("city.busLines", 1, 20),
+                        keys.choice("city.roadLayout", RoadLayoutMode.class)),
                 new Fleet(
                         (int) keys.integer("fleet.busesPerLine", 1, 10),
                         (int) keys.integer("fleet.busCapacity", 1, 100),

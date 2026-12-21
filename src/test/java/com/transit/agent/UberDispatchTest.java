@@ -1,5 +1,6 @@
 package com.transit.agent;
 
+import com.transit.metrics.EventLog;
 import com.transit.metrics.Metrics;
 import com.transit.model.CityMap;
 import com.transit.model.TestMaps;
@@ -53,6 +54,6 @@ class UberDispatchTest {
     }
 
     private Customer customer(int id, int from, long waitingSince) {
-        return new Customer(id, List.of(new UberRide(from, 2)), waitingSince, new BusStops(), new Metrics(), FARES);
+        return new Customer(id, List.of(new UberRide(from, 2)), waitingSince, new BusStops(), new Metrics(), new EventLog(), FARES);
     }
 }
