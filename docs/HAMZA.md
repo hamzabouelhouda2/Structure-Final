@@ -1,60 +1,133 @@
 # CarNBus — partie de Hamza
 
-Préparation assistée par Codex. Base du professeur b491cd0. Les observations portent sur la branche hamza/graphes. Les questions d’exploration décrivent la version de départ.
+Préparation assistée par Codex. Base du professeur b491cd0. La partie A a été refaite sur main (9f01a51). Les autres observations portent sur la branche hamza/graphes. Les questions d’exploration décrivent la version de départ.
 
 ## A. Expérimentation
 
-Le scénario bus-dix-places conserve les réglages par défaut et change uniquement la capacité. Il permet de comparer 2 × 10 et 4 × 5 places par ligne. Les deux offrent 20 places simultanées par ligne.
+### Fiche d'expérience
 
-Relevés sans fenêtre sous Java 21 après correction de la graine, sans activer le bouton d’heure de pointe. Le moteur tourne à ×16 de 6 h à 16 h. Au tick 6 000, les valeurs viennent de Snapshot.stats() et Snapshot.waiting(), qui alimentent le tableau de bord. Les clients ASSIGNED attendent encore leur Uber. Le rythme est calculé sur les 320 derniers ticks avec publishedAtNanos. La cible est de 320 ticks/s. Le rendu Swing peut modifier le rythme sur un autre poste.
+Pour mon scénario `bus-dix-places`, j’ai gardé les deux bus par ligne et j’ai changé seulement `fleet.busCapacity` à 10. Je voulais savoir si j’allais attendre aussi longtemps avec deux bus de dix places qu’avec quatre bus de cinq places.
 
-| Scénario à 16 h | File bus | File Uber | Bus FULL | Attente par montée (min) | Porte-à-porte (min) | Prix moyen ($) | Ticks/s |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| defaut | 41 | 5 | 0 | 27,04 | 94,25 | 5,91 | 320,0 |
-| bus-dix-places | 41 | 4 | 0 | 25,10 | 89,94 | 5,90 | 320,0 |
-| plus-de-bus | 24 | 5 | 0 | 13,62 | 65,50 | 5,80 | 319,9 |
-| sans-uber | 57 | 0 | 0 | 29,20 | 102,32 | 3,50 | 320,0 |
-| flotte-uber | 11 | 139 | 0 | 48,59 | 114,90 | 10,19 | 320,0 |
+Les simulations ont roulé de 6 h à 16 h à ×16, avec la graine 42 et sans activer l’heure de pointe. Les chiffres viennent du moteur de la branche `main` au tick 6 000, sans ouvrir la fenêtre Swing. Le rythme est mesuré sur la dernière seconde réelle. La cible est de 320 ticks/s. Les clients qui attendent encore leur Uber sont comptés même si une voiture leur est déjà attribuée.
 
-### Pourquoi les files se forment-elles ?
+| **Scénario** | **Heure simulée** | **En attente (bus / Uber)** | **Bus FULL** | **Attente moyenne** | **Trajet porte-à-porte** | **Prix moyen d'un trajet** | **Rythme du moteur en ×16** |
+| ------------ | ----------------- | --------------------------- | ------------ | ------------------- | ------------------------ | -------------------------- | --------------------------- |
+| defaut | 16:00 | 41 / 3 | 0 | 26,77 min | 93,56 min | 5,93 $ | 320,0 ticks/s |
+| bus-dix-places | 16:00 | 41 / 4 | 0 | 25,32 min | 90,11 min | 5,88 $ | 320,4 ticks/s |
+| gros-bus | 16:00 | 41 / 5 | 0 | 25,07 min | 89,98 min | 5,94 $ | 319,9 ticks/s |
+| plus-de-bus | 16:00 | 24 / 3 | 0 | 13,45 min | 65,14 min | 5,80 $ | 320,0 ticks/s |
+| sans-uber | 16:00 | 52 / 0 | 0 | 29,59 min | 107,05 min | 3,50 $ | 320,0 ticks/s |
+| flotte-uber | 16:00 | 11 / 138 | 0 | 50,40 min | 115,70 min | 10,35 $ | 320,0 ticks/s |
+| flotte-uber-fifo | 16:00 | 11 / 175 | 0 | 55,47 min | 129,20 min | 8,22 $ | 320,0 ticks/s |
+| correspondances-cheres | 16:00 | 38 / 4 | 0 | 26,18 min | 89,83 min | 5,85 $ | 320,0 ticks/s |
+| terminus-populaires | 16:00 | 42 / 4 | 0 | 29,22 min | 96,22 min | 5,97 $ | 319,8 ticks/s |
+| ville-dense | 16:00 | 32 / 4 | 1 | 27,02 min | 92,50 min | 5,54 $ | 319,9 ticks/s |
+| grande-ville | 16:00 | 75 / 5 | 0 | 25,99 min | 98,43 min | 4,59 $ | 320,0 ticks/s |
+| stress-test | 16:00 | 233 / 713 | 0 | 12,45 min | 80,74 min | 5,33 $ | 320,0 ticks/s |
 
-Avec defaut, la file bus passe de 25 à 25 puis à 41 à 10 h, 14 h et 16 h. La file Uber passe de 3 à 6 puis à 5. Ces trois relevés ne prouvent pas une stabilité durable. À 16 h, 26 des 41 personnes attendent à une correspondance contre 15 aux autres arrêts. Les voyageurs qui changent de ligne s’ajoutent aux départs locaux et doivent attendre le bon bus. Zéro bus plein à 16 h ne décrit pas toute la journée.
+L’attente est calculée par montée. Le temps porte-à-porte et le prix moyen concernent les trajets terminés. Pour les essais complémentaires, le moteur a avancé jusqu’au même tick sans attendre entre les ticks. Les clients et les Uber sont traités en parallèle, donc deux essais peuvent donner des chiffres un peu différents.
 
-### Capacité ou fréquence ?
+### Questions de discussion
 
-Avec les mêmes 361 clients générés dans les trois premiers essais, augmenter la capacité de 5 à 10 réduit l’attente moyenne de 1,94 min. À capacité totale égale, augmenter la fréquence réduit l’attente de 25,10 à 13,62 min, environ 46 %. Une place libre dans un bus éloigné ne réduit pas le délai avant le prochain passage. Les arrivées passent de 297 à 309. Le coût des véhicules et des chauffeurs manque pour juger la rentabilité.
+#### Où est-ce que les clients attendent dans `defaut` ?
 
-### Que perd-on sans Uber ?
+À 10 h, 12 h, 14 h et 16 h, il y avait 25, 31, 25 puis 41 personnes qui attendaient le bus. Pour les Uber, c’était 2, 3, 5 puis 3. La file Uber est restée courte. Pour le bus, la file a baissé avant de remonter. Je ne peux donc pas dire qu’elle s’est stabilisée.
 
-Le prix moyen tombe à 3,50 $, mais la durée moyenne atteint 102,32 min. Le scénario supprime aussi les demandes hors réseau. Les personnes éloignées des lignes disparaissent donc de la comparaison. Une baisse du prix des trajets terminés ne prouve pas que tout le monde gagne.
+À 16 h, 26 personnes attendaient à un arrêt où plusieurs lignes se croisent et 15 à un arrêt desservi par une seule ligne. Les gens qui changent de ligne s’ajoutent à ceux qui commencent leur trajet à cet arrêt. Même si un bus passe, il faut encore que ce soit la bonne ligne dans la bonne direction.
 
-### Combien d’Uber faut-il ?
+#### Quelle capacité suffit avec `gros-bus` ?
 
-À 60 % hors réseau, cinq Uber laissent 52, 112 puis 139 personnes à 10 h, 14 h et 16 h. L’essai complémentaire ci-dessous avance directement avec Simulation.tick(), sans temporisation. Les relevés incluent les passagers déjà attribués qui attendent leur voiture.
+Si je regarde seulement la colonne FULL à 16 h, cinq places semblent suffire. Pourtant, à midi, il y avait un bus plein. J’ai donc comparé la file à plusieurs heures et vérifié s’il y avait au moins un bus plein à chaque tick.
 
-| Uber | 8 h | 10 h | 12 h | 14 h | 16 h |
-|---:|---:|---:|---:|---:|---:|
-| 5 | 22 | 52 | 85 | 113 | 139 |
-| 8 | 18 | 38 | 61 | 74 | 90 |
-| 10 | 13 | 24 | 47 | 55 | 63 |
-| 12 | 11 | 21 | 34 | 32 | 35 |
-| 14 | 12 | 16 | 26 | 22 | 20 |
-| 16 | 12 | 12 | 16 | 10 | 10 |
-| 18 | 8 | 11 | 14 | 8 | 12 |
-| 20 | 9 | 8 | 9 | 8 | 14 |
-| 22 | 10 | 8 | 9 | 11 | 13 |
-| 24 | 8 | 8 | 9 | 7 | 11 |
+| Places par bus | File à 10 h | À 12 h | À 14 h | À 16 h | Ticks avec au moins un bus plein sur 6 000 |
+|---|---:|---:|---:|---:|---:|
+| 5 | 25 | 31 | 25 | 41 | 3 030 |
+| 6 | 25 | 29 | 23 | 41 | 1 280 |
+| 7 | 24 | 27 | 23 | 41 | 1 010 |
+| 8 | 24 | 27 | 23 | 41 | 0 |
+| 12 | 24 | 27 | 23 | 41 | 0 |
+| 20 | 24 | 27 | 23 | 41 | 0 |
+| 40 | 24 | 27 | 23 | 41 | 0 |
 
-Vers 14 à 16 véhicules, la hausse continue disparaît sur cet essai. Il faudrait répéter avec d’autres graines et débits pour estimer le seuil et tester sa proportionnalité. Uber.claimNearestRequest compare les distances à vol d’oiseau, puis driveTo suit les routes. Un client apparemment proche peut nécessiter un long détour à vide.
+Pour moi, la file se stabilise si elle ne continue pas à grossir sur plusieurs relevés. Entre midi et 16 h, elle passe de 31 à 41 avec cinq places et de 27 à 41 avec huit places. Huit places, c’est la première capacité testée où aucun bus ne s’est rempli. Même à 40 places, la file remonte à 41. Je n’ai donc pas trouvé de capacité qui garantit une file stable. Les recettes des bus sont restées à 1 018,50 $ dans tous ces essais. Avec 40 places, seulement 2,7 % des places étaient occupées à 16 h. Je ne vois pas d’avantage à passer de 8 à 40 ici. Pour calculer la rentabilité, il faudrait aussi connaître le coût des bus.
 
-### Limites
+#### Deux gros bus ou quatre petits ?
 
-| Hypothèse | Conséquence pour nos résultats | Amélioration |
+Avec `bus-dix-places` et `plus-de-bus`, j’ai 20 places par ligne dans les deux cas. Avec quatre petits bus, l’attente passe de 25,32 à 13,45 min. Ça fait 11,87 min de moins par montée, soit environ 47 %. Sur les 361 clients générés, 310 sont arrivés au lieu de 297. Si je viens de manquer mon bus, les places libres dans celui qui vient de partir ne m’aident pas. Ce qui change mon attente, c’est le temps avant le prochain.
+
+#### Qui perd avec `sans-uber` ?
+
+Le prix moyen passe de 5,93 $ à 3,50 $, mais le trajet prend 107,05 min au lieu de 93,56 min. Il y a aussi 52 personnes qui attendent le bus au lieu de 41. Les plus pénalisés seraient les gens loin des arrêts. Le scénario met aussi la proportion de clients hors réseau à zéro. Ces gens disparaissent donc de la comparaison. Le prix moyen ne dit rien sur leur accès au transport.
+
+#### Combien d’Uber faut-il avec 60 % de clients hors réseau ?
+
+Avec les cinq voitures de `flotte-uber`, la file passe de 22 à 138 entre 8 h et 16 h. Dans les essais complémentaires, j’ai regardé à partir de combien de voitures la file arrêtait de monter de midi à 14 h puis de 14 h à 16 h.
+
+| Uber | File à 12 h | À 14 h | À 16 h |
+|---|---:|---:|---:|
+| 5 | 86 | 112 | 135 |
+| 8 | 59 | 76 | 89 |
+| 10 | 48 | 55 | 58 |
+| 11 | 42 | 44 | 53 |
+| 12 | 37 | 38 | 41 |
+| 13 | 30 | 28 | 27 |
+| 14 | 23 | 20 | 17 |
+| 15 | 19 | 14 | 12 |
+
+Entre 1 et 15 voitures, j’ai testé chaque nombre entier. Le tableau reprend les principaux essais. À 13 Uber, la file baisse aux deux relevés de l’après-midi pour la première fois. Elle avait quand même augmenté le matin. Je retiens donc 13 pour cet après-midi seulement.
+
+Pour comparer les trois niveaux de demande, j’ai pris le même critère pour chacun. Je cherche le plus petit nombre de voitures pour lequel la file à 16 h ne dépasse pas celle de midi. J’accepte donc une hausse temporaire à 14 h. J’ai commencé à une voiture dans chaque cas et j’ai augmenté la flotte une voiture à la fois.
+
+| Part hors réseau | Première flotte qui respecte ce critère | File à midi | À 14 h | À 16 h | Avec une voiture de moins, de midi à 16 h |
+|---|---:|---:|---:|---:|---|
+| 15 % | 5 | 3 | 4 | 3 | de 3 à 9 |
+| 30 % | 10 | 6 | 8 | 3 | de 4 à 7 |
+| 60 % | 13 | 30 | 28 | 27 | de 37 à 41 |
+
+Quand la part hors réseau double de 15 % à 30 %, la flotte passe de 5 à 10. Quand elle double encore, elle passe de 10 à 13. Dans ces essais, le nombre de voitures ne suit donc pas une proportion fixe. L’heure choisie compte aussi. À 60 %, même avec 13 voitures, il y a 13 personnes en attente à 8 h et 27 à 16 h. Elle baisse seulement sur la fin de la journée.
+
+ Avec 13 voitures, 23,7 % du temps où les Uber étaient occupés servait à aller chercher un client. Même le client le plus proche peut être loin et l’Uber doit suivre les rues pour le rejoindre.
+
+#### Qui gagne avec `flotte-uber-fifo` ?
+
+En servant le client le plus ancien, la plus longue attente avant une montée passe de 504,4 à 424,7 min. C’est un avantage pour quelqu’un que les Uber risquent de laisser de côté parce qu’il est loin. Par contre, un client qui vient d’arriver juste à côté d’une voiture doit attendre son tour. L’attente moyenne passe de 50,40 à 55,47 min et il reste 175 personnes dans la file Uber au lieu de 138. Le record ne tient pas compte des gens qui attendent toujours à 16 h.
+
+#### Est-ce que les trajets s’allongent avec `correspondances-cheres` ?
+
+La durée moyenne passe de 93,56 à 89,83 min et le nombre de correspondances de 373 à 319. Les 30 minutes servent à choisir le trajet. Le client ne reste pas automatiquement 30 minutes à l’arrêt. Dans un autre essai à 16 h, la file à l’arrêt 46 est passée de quatre à deux personnes, alors qu’à l’arrêt 6 elle est passée de trois à quatre. Le temps que le client pense perdre en changeant de ligne influence donc aussi les endroits où il attend.
+
+#### Les bus reviennent-ils vides avec `terminus-populaires` ?
+
+À 16 h, 30 des 42 personnes qui attendent le bus sont à des arrêts de correspondance. Pour savoir si les bus repartent vides, j’ai compté les départs aux deux bouts de chaque ligne dans un essai complémentaire. Sur 178 départs, 157 se sont faits à vide, contre 152 avec les réglages de base. L’écart est donc de cinq départs seulement. Aucun nouveau client n’apparaît au terminus. Un bus peut aussi reprendre des gens dès l’arrêt suivant. Il faudrait vérifier son occupation sur le reste du retour avant de couper des départs. Une société de transport pourrait faire repartir certains bus à mi-ligne pour desservir les arrêts les plus occupés.
+
+#### Qu’est-ce qui change avec `ville-dense` ?
+
+En rapprochant les intersections, la carte passe de 811 à 1 178 nœuds, soit 367 de plus. La création, la sauvegarde et la lecture d’une nouvelle carte ont pris 417,3 ms contre 414,0 ms. Un seul chronométrage par carte ne suffit pas pour conclure qu’elle charge vraiment plus lentement. À 16 h, le moteur tient 319,9 ticks/s et le trajet moyen passe de 93,56 à 92,50 min. Le moteur doit traiter un plus grand graphe, mais la durée d’un trajet dépend des tronçons parcourus et des attentes. Ajouter des nœuds ne rallonge pas tous les chemins.
+
+#### Est-ce que `grande-ville` est bien desservie ?
+
+Il y a huit lignes et les bus sont occupés à 7,8 % à 16 h. Pourtant, 75 personnes attendent le bus. Comme le scénario génère aussi plus de clients, j’ai comparé la proportion de clients déjà arrivés. Ça donne 619 sur 750 (82,5 %) contre 298 sur 361 (82,5 % une fois arrondi) avec `defaut`. Le trajet moyen prend quand même 4,87 min de plus. Pour savoir quels quartiers sont moins bien desservis, je comparerais le temps d’attente par arrêt et la distance entre chaque quartier et la ligne la plus proche.
+
+#### Est-ce que le moteur suit avec `stress-test` ?
+
+La cible est de 320 ticks/s. Le moteur est descendu à 311,8 à 14 h et il était revenu à 320,0 à 16 h. La file Uber, elle, est passée de 137 à 713 personnes entre 8 h et 16 h. Le moteur peut donc suivre même si les voitures n’arrivent pas à servir tout le monde.
+
+À 16 h, aucune voiture n’était en route à vide vers un client. Il restait donc 713 demandes non attribuées. Pour choisir le client le plus proche, chaque Uber libre qui consulte une file de cette taille doit trier 713 demandes par distance. C’est une opération qui devient plus coûteuse avec la longueur de la file. Sur les 90 échantillons d’exécution relevés avec Java Flight Recorder, la méthode du projet qui ressort le plus souvent en premier dans la pile est `Customer.currentRide()` (16 fois). Je ne peux donc pas affirmer que le tri est à lui seul la principale cause du ralentissement.
+
+La file conserve davantage de clients en mémoire. Par contre, le journal de Java indique environ 6 Mio de mémoire utilisée après les nettoyages vers la cinquième et la dix-huitième seconde. À cette précision, je ne vois pas de hausse nette de la mémoire totale après nettoyage.
+
+### Limites du modèle
+
+| Simplification | Effet sur mes conclusions | Amélioration possible |
 |---|---|---|
-| Un tronçon prend toujours une minute | Doubler la fréquence ne crée jamais plus de congestion. Le gain peut être surestimé. | Faire dépendre la durée du nombre de véhicules sur le tronçon. |
-| Aucune marche | La demande Uber peut être surestimée près des arrêts. | Autoriser quelques minutes à pied jusqu’au réseau. |
-| Itinéraire fixé dès le départ | Une longue file persiste même si une autre ligne devient préférable. | Recalculer après le passage d’un bus plein. |
-| Les durées porte-à-porte portent sur les arrivées | Avec 139 personnes encore en attente, les plus longs délais peuvent manquer à la moyenne. | Afficher aussi l’ancienneté des demandes encore ouvertes. |
+| Tous les véhicules avancent à la même vitesse. | Les quatre petits bus peuvent garder des passages réguliers même si la route est très occupée. Le gain de 11,87 min pourrait changer dans le trafic. | Faire varier le temps sur chaque tronçon selon le nombre de véhicules. |
+| Les clients ne marchent pas. | Le scénario sans Uber enlève aussi les clients hors réseau. Je ne sais pas combien auraient pu rejoindre un arrêt à pied. | Permettre la marche jusqu’à un arrêt proche et compter ces minutes dans le trajet. |
+| Le trajet est décidé une seule fois. | Un client qui voit passer un bus plein continue d’attendre, même si une autre ligne lui permettrait d’arriver plus vite. | Recalculer le trajet après un refus d’embarquement. |
+| Le point de départ et la destination imposent le mode de transport. | À 3,50 $ le trajet de bus, je ne peux pas savoir combien de clients choisiraient de payer plus pour arriver plus vite. | Donner à chaque client un budget et une durée maximale acceptable. |
+| Les bus font des allers-retours sans ajuster leur horaire. | Si deux bus finissent par se suivre, quatre bus sur la ligne ne garantissent plus quatre passages bien espacés. | Retarder un départ au terminus quand le bus précédent est trop proche. |
+| Chaque Uber choisit son client séparément. | Le seuil de 13 voitures dépend de la façon dont les demandes sont attribuées. | Comparer avec une répartition qui tient compte de toutes les voitures libres en même temps. |
+| La demande ne suit pas les déplacements du matin et du soir. | Une flotte qui suffit l’après-midi dans mon essai pourrait être débordée à la sortie des bureaux. | Faire varier le nombre de départs par quartier et par heure. |
+| Les tarifs restent fixes. | Les recettes identiques des bus de 5 et de 40 places ne disent pas ce qui changerait avec des abonnements. | Ajouter des abonnements et compter les revenus sur plusieurs journées. |
 
 ## B. Exploration
 
