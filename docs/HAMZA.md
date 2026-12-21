@@ -47,7 +47,7 @@ Si je regarde seulement la colonne FULL à 16 h, cinq places semblent suffire. P
 | 20 | 24 | 27 | 23 | 41 | 0 |
 | 40 | 24 | 27 | 23 | 41 | 0 |
 
-Pour moi, la file se stabilise si elle ne continue pas à grossir sur plusieurs relevés. Entre midi et 16 h, elle passe de 31 à 41 avec cinq places et de 27 à 41 avec huit places. Huit places, c’est la première capacité testée où aucun bus ne s’est rempli. Même à 40 places, la file remonte à 41. Je n’ai donc pas trouvé de capacité qui garantit une file stable. Les recettes des bus sont restées à 1 018,50 $ dans tous ces essais. Avec 40 places, seulement 2,7 % des places étaient occupées à 16 h. Je ne vois pas d’avantage à passer de 8 à 40 ici. Pour calculer la rentabilité, il faudrait aussi connaître le coût des bus.
+D'apres moi, la file se stabilise si elle ne continue pas à grossir sur plusieurs relevés. Entre midi et 16 h, elle passe de 31 à 41 avec cinq places et de 27 à 41 avec huit places. Huit places, c’est la première capacité testée où aucun bus ne s’est rempli. Même à 40 places, la file remonte à 41. Je n’ai donc pas trouvé de capacité qui garantit une file stable. Les recettes des bus sont restées à 1 018,50 $ dans tous ces essais. Avec 40 places, seulement 2,7 % des places étaient occupées à 16 h. Je ne vois pas d’avantage à passer de 8 à 40 ici. Pour calculer la rentabilité, il faudrait aussi connaître le coût des bus.
 
 #### Deux gros bus ou quatre petits ?
 
@@ -84,7 +84,7 @@ Pour comparer les trois niveaux de demande, j’ai pris le même critère pour c
 
 Quand la part hors réseau double de 15 % à 30 %, la flotte passe de 5 à 10. Quand elle double encore, elle passe de 10 à 13. Dans ces essais, le nombre de voitures ne suit donc pas une proportion fixe. L’heure choisie compte aussi. À 60 %, même avec 13 voitures, il y a 13 personnes en attente à 8 h et 27 à 16 h. Elle baisse seulement sur la fin de la journée.
 
- Avec 13 voitures, 23,7 % du temps où les Uber étaient occupés servait à aller chercher un client. Même le client le plus proche peut être loin et l’Uber doit suivre les rues pour le rejoindre.
+ Avec 13 voitures, 23,7 % du temps où les Uber étaient occupées servait à aller chercher un client. Même le client le plus proche peut être loin et l’Uber doit suivre les rues pour le rejoindre.
 
 #### Qui gagne avec `flotte-uber-fifo` ?
 
@@ -96,11 +96,11 @@ La durée moyenne passe de 93,56 à 89,83 min et le nombre de correspondances de
 
 #### Les bus reviennent-ils vides avec `terminus-populaires` ?
 
-À 16 h, 30 des 42 personnes qui attendent le bus sont à des arrêts de correspondance. Pour savoir si les bus repartent vides, j’ai compté les départs aux deux bouts de chaque ligne dans un essai complémentaire. Sur 178 départs, 157 se sont faits à vide, contre 152 avec les réglages de base. L’écart est donc de cinq départs seulement. Aucun nouveau client n’apparaît au terminus. Un bus peut aussi reprendre des gens dès l’arrêt suivant. Il faudrait vérifier son occupation sur le reste du retour avant de couper des départs. Une société de transport pourrait faire repartir certains bus à mi-ligne pour desservir les arrêts les plus occupés.
+À 16 h, 30 des 42 personnes qui attendent le bus sont à des arrêts de correspondance. Pour savoir si les bus repartent vides, j’ai compté les départs aux deux bouts de chaque ligne dans un essai complémentaire. Sur 178 départs, 157 se sont faits à vide, contre 152 avec les réglages de base. L’écart est donc de cinq départs seulement. Aucun nouveau client n’apparaît au terminuss. Un bus peut aussi reprendre des gens dès l’arrêt suivant. Il faudrait vérifier son occupation sur le reste du retour avant de couper des départs. Une société de transport pourrait faire repartir certains bus à mi-ligne pour desservir les arrêts les plus occupés.
 
 #### Qu’est-ce qui change avec `ville-dense` ?
 
-En rapprochant les intersections, la carte passe de 811 à 1 178 nœuds, soit 367 de plus. La création, la sauvegarde et la lecture d’une nouvelle carte ont pris 417,3 ms contre 414,0 ms. Un seul chronométrage par carte ne suffit pas pour conclure qu’elle charge vraiment plus lentement. À 16 h, le moteur tient 319,9 ticks/s et le trajet moyen passe de 93,56 à 92,50 min. Le moteur doit traiter un plus grand graphe, mais la durée d’un trajet dépend des tronçons parcourus et des attentes. Ajouter des nœuds ne rallonge pas tous les chemins.
+En rapprochant les intersections, la carte passe de 811 à 1 178 nœuds, soit 367 de plus. La création, la sauvegarde et la lecture d’une nouvelle carte ont pris 417,3 ms contre 414,0 ms. Un seul chronométrage par carte ne suffit pas pour conclure qu’elle charge vraiment plus lentement. À 16 h, le moteur tient 319,9 ticks/s et le trajet moyen passe de 93,56 à 92,50 min. Le moteur doit traiter un plus grand graphe, mais la durée d’un trajet depend des tronçons parcourus et des attentes. Ajouter des nœuds ne rallonge pas tous les chemins.
 
 #### Est-ce que `grande-ville` est bien desservie ?
 
